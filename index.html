@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="th,en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanna Revive | Chiang Mai Economy & Culture</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&family=Questrial&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --gold: #FFD700;
+            --teal: #4ECDC4;
+            --jade: #2E8B57;
+            --saffron: #FF9933;
+            --cream: #FFF9F0;
+            --dark: #333;
+            --lottery: #E91E63;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Questrial', 'Sarabun', sans-serif;
+        }
+        
+        body {
+            background-color: var(--cream);
+            color: var(--dark);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+        
+        /* Header & Navigation */
+        header {
+            background: linear-gradient(to right, var(--jade), var(--teal));
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .lang-toggle {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-toggle:hover {
+            background: white;
+            color: var(--teal);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            background: white;
+            padding: 10px 0;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        nav button {
+            background: none;
+            border: none;
+            padding: 10px 15px;
+            margin: 0 2px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        nav button.active, nav button:hover {
+            background: var(--teal);
+            color: white;
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            color: var(--jade);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+        
+        /* Merit & Economy System */
+        .economy-header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--saffron), #FFB74D);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .merit-system {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .merit-card {
+            flex: 1;
+            min-width: 250px;
+            background: var(--cream);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid var(--teal);
+            transition: all 0.3s ease;
+        }
+        
+        .merit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .merit-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--saffron);
+        }
+        
+        .merit-points {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--jade);
+        }
+        
+        .action-btn {
+            background: var(--teal);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin: 10px 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-btn:hover {
+            background: var(--jade);
+            transform: translateY(-3px);
+        }
+        
+        /* Marketplace & Jobs */
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .market-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .market-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--teal);
+        }
+        
+        .market-img {
+            height: 150px;
+            background: linear-gradient(45deg, var(--cream), #e0d8c0);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--saffron);
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .badge {
+            background: var(--gold);
+            color: var(--dark);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        
+        /* Lottery System */
+        .lottery-section {
+            background: linear-gradient(135deg, var(--lottery), #ad1457);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        .lottery-wheel {
+            width: 200px;
+            height: 200px;
+            background: white;
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--lottery);
+            font-size: 2rem;
+            font-weight: bold;
+            border: 5px dashed var(--gold);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Cultural Calendar */
+        .calendar {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 10px 0;
+        }
+        
+        .event-card {
+            min-width: 250px;
+            background: var(--cream);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #eee;
+        }
+        
+        .event-date {
+            background: var(--jade);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .merit-system {
+                flex-direction: column;
+            }
+            
+            nav button {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-hands-holding-heart"></i>
+            <span class="lang-en">Lanna Revive</span>
+            <span class="lang-th">ล้านนาฟื้นฟู</span>
+        </div>
+        <div class="lang-toggle" id="langToggle">
+            <span class="lang-en">ไทย</span>
+            <span class="lang-th">EN</span>
+        </div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav>
+        <button class="active" data-section="economy">
+            <i class="fas fa-chart-line"></i>
+            <span class="lang-en">Economy</span>
+            <span class="lang-th">เศรษฐกิจ</span>
+        </button>
+        <button data-section="jobs">
+            <i class="fas fa-briefcase"></i>
+            <span class="lang-en">Jobs</span>
+            <span class="lang-th">งาน</span>
+        </button>
+        <button data-section="market">
+            <i class="fas fa-store"></i>
+            <span class="lang-en">Marketplace</span>
+            <span class="lang-th">ตลาด</span>
+        </button>
+        <button data-section="volunteer">
+            <i class="fas fa-hands-helping"></i>
+            <span class="lang-en">Volunteer</span>
+            <span class="lang-th">อาสาสมัคร</span>
+        </button>
+        <button data-section="culture">
+            <i class="fas fa-landmark"></i>
+            <span class="lang-en">Culture</span>
+            <span class="lang-th">วัฒนธรรม</span>
+        </button>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Economy Header -->
+        <div class="economy-header">
+            <h1 class="lang-en">Reviving Chiang Mai's Economy Together</h1>
+            <h1 class="lang-th">ร่วมกันฟื้นฟูเศรษฐกิจเชียงใหม่</h1>
+            <p class="lang-en">Earn merits, boost local businesses, and build our community</p>
+            <p class="lang-th">รับบุญ ส่งเสริมธุรกิจท้องถิ่น และสร้างชุมชนของเรา</p>
+        </div>
+        
+        <!-- Merit System -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-medal"></i>
+                <span class="lang-en">Merit Economy System</span>
+                <span class="lang-th">ระบบเศรษฐกิจบุญ</span>
+            </h2>
+            
+            <div class="merit-system">
+                <div class="merit-card">
+                    <div class="merit-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 class="lang-en">Your Merits</h3>
+                    <h3 class="lang-th">บุญของคุณ</h3>
+                    <div class="merit-points">1,250</div>
+                    <p class="lang-en">Current balance</p>
+                    <p class="lang-th">ยอดคงเหลือปัจจุบัน</p>
+                </div>
+                
+                <div class="merit-card">
+                    <div class="merit-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3 class="lang-en">Leaderboard</h3>
+                    <h3 class="lang-th">กระดานผู้นำ</h3>
+                    <div class="merit-points lang-en">#18</div>
+                    <div class="merit-points lang-th">#18</div>
+                    <p class="lang-en">In Chiang Mai</p>
+                    <p class="lang-th">ในเชียงใหม่</p>
+                </div>
+                
+                <div class="merit-card">
+                    <div class="merit-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <h3 class="lang-en">Redeem Rewards</h3>
+                    <h3 class="lang-th">แลกรางวัล</h3>
+                    <p class="lang-en">Exchange merits for local products</p>
+                    <p class="lang-th">แลกบุญเป็นสินค้าท้องถิ่น</p>
+                    <button class="action-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="lang-en">Rewards Shop</span>
+                        <span class="lang-th">ร้านค้ารางวัล</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="lang-en">
+                <h3>Earn Merits Through:</h3>
+                <button class="action-btn" data-merit="50">
+                    <i class="fas fa-briefcase"></i> Apply for Job (+50)
+                </button>
+                <button class="action-btn" data-merit="30">
+                    <i class="fas fa-store"></i> Complete Trade (+30)
+                </button>
+                <button class="action-btn" data-merit="40">
+                    <i class="fas fa-hands-helping"></i> Volunteer (+40)
+                </button>
+                <button class="action-btn" data-merit="20">
+                    <i class="fas fa-share-alt"></i> Share Opportunity (+20)
+                </button>
+            </div>
+            
+            <div class="lang-th">
+                <h3>รับบุญผ่าน:</h3>
+                <button class="action-btn" data-merit="50">
+                    <i class="fas fa-briefcase"></i> สมัครงาน (+50)
+                </button>
+                <button class="action-btn" data-merit="30">
+                    <i class="fas fa-store"></i> การค้าเสร็จสมบูรณ์ (+30)
+                </button>
+                <button class="action-btn" data-merit="40">
+                    <i class="fas fa-hands-helping"></i> อาสาสมัคร (+40)
+                </button>
+                <button class="action-btn" data-merit="20">
+                    <i class="fas fa-share-alt"></i> แบ่งปันโอกาส (+20)
+                </button>
+            </div>
+        </div>
+        
+        <!-- Lottery System -->
+        <div class="lottery-section">
+            <h2>
+                <i class="fas fa-ticket-alt"></i>
+                <span class="lang-en">Merit Lottery</span>
+                <span class="lang-th">ลอตเตอรี่บุญ</span>
+            </h2>
+            <p class="lang-en">Spend merits for a chance to win special prizes</p>
+            <p class="lang-th">ใช้บุญเพื่อลุ้นรับรางวัลพิเศษ</p>
+            
+            <div class="lottery-wheel">
+                <i class="fas fa-gift"></i>
+            </div>
+            
+            <p class="lang-en">Current Jackpot: <strong>5,000 THB</strong> + Monk Blessing</p>
+            <p class="lang-th">แจ็คพอตปัจจุบัน: <strong>5,000 บาท</strong> + การให้พรพระ</p>
+            
+            <button class="action-btn" style="background: white; color: var(--lottery);">
+                <i class="fas fa-ticket-alt"></i>
+                <span class="lang-en">Buy Ticket (100 Merits)</span>
+                <span class="lang-th">ซื้อตั๋ว (100 บุญ)</span>
+            </button>
+        </div>
+        
+        <!-- Job Market -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-briefcase"></i>
+                <span class="lang-en">Local Job Market</span>
+                <span class="lang-th">ตลาดงานท้องถิ่น</span>
+            </h2>
+            
+            <div class="market-grid">
+                <!-- Job 1 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="lang-en">Khao Soi Chef</h3>
+                    <h3 class="lang-th">เชฟข้าวซอย</h3>
+                    <div class="badge lang-en">Food Industry</div>
+                    <div class="badge lang-th">อุตสาหกรรมอาหาร</div>
+                    <p class="lang-en">Old Town Restaurant • 25,000 THB/month</p>
+                    <p class="lang-th">ร้านอาหารเมืองเก่า • 25,000 บาท/เดือน</p>
+                    <button class="action-btn">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="lang-en">Apply Now</span>
+                        <span class="lang-th">สมัครเลย</span>
+                    </button>
+                </div>
+                
+                <!-- Job 2 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-hands"></i>
+                    </div>
+                    <h3 class="lang-en">Massage Therapist</h3>
+                    <h3 class="lang-th">นักนวดบำบัด</h3>
+                    <div class="badge lang-en">Wellness</div>
+                    <div class="badge lang-th">สุขภาพ</div>
+                    <p class="lang-en">Spa Center • 300 THB/hour</p>
+                    <p class="lang-th">สปา • 300 บาท/ชั่วโมง</p>
+                    <button class="action-btn">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="lang-en">Apply Now</span>
+                        <span class="lang-th">สมัครเลย</span>
+                    </button>
+                </div>
+                
+                <!-- Job 3 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3 class="lang-en">Organic Farm Manager</h3>
+                    <h3 class="lang-th">ผู้จัดการฟาร์มออร์แกนิก</h3>
+                    <div class="badge lang-en">Agriculture</div>
+                    <div class="badge lang-th">เกษตรกรรม</div>
+                    <p class="lang-en">Mae Rim Area • 30,000 THB/month</p>
+                    <p class="lang-th">พื้นที่แม่ริม • 30,000 บาท/เดือน</p>
+                    <button class="action-btn">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="lang-en">Apply Now</span>
+                        <span class="lang-th">สมัครเลย</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Marketplace -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-store"></i>
+                <span class="lang-en">Local Marketplace</span>
+                <span class="lang-th">ตลาดท้องถิ่น</span>
+            </h2>
+            
+            <div class="market-grid">
+                <!-- Product 1 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <h3 class="lang-en">Handmade Lanna Textiles</h3>
+                    <h3 class="lang-th">ผ้าทอล้านนาทำมือ</h3>
+                    <div class="badge lang-en">Crafts</div>
+                    <div class="badge lang-th">หัตถกรรม</div>
+                    <p class="lang-en">500 THB • Barter Available</p>
+                    <p class="lang-th">500 บาท • แลกเปลี่ยนได้</p>
+                    <button class="action-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="lang-en">Buy/Trade</span>
+                        <span class="lang-th">ซื้อ/แลกเปลี่ยน</span>
+                    </button>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-mortar-pestle"></i>
+                    </div>
+                    <h3 class="lang-en">Herbal Healing Kit</h3>
+                    <h3 class="lang-th">ชุดสมุนไพรบำบัด</h3>
+                    <div class="badge lang-en">Wellness</div>
+                    <div class="badge lang-th">สุขภาพ</div>
+                    <p class="lang-en">350 THB • Barter Available</p>
+                    <p class="lang-th">350 บาท • แลกเปลี่ยนได้</p>
+                    <button class="action-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="lang-en">Buy/Trade</span>
+                        <span class="lang-th">ซื้อ/แลกเปลี่ยน</span>
+                    </button>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-mug-hot"></i>
+                    </div>
+                    <h3 class="lang-en">Northern Thai Coffee</h3>
+                    <h3 class="lang-th">กาแฟไทยเหนือ</h3>
+                    <div class="badge lang-en">Food & Drink</div>
+                    <div class="badge lang-th">อาหารและเครื่องดื่ม</div>
+                    <p class="lang-en">200 THB • Barter Available</p>
+                    <p class="lang-th">200 บาท • แลกเปลี่ยนได้</p>
+                    <button class="action-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="lang-en">Buy/Trade</span>
+                        <span class="lang-th">ซื้อ/แลกเปลี่ยน</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cultural Calendar -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-alt"></i>
+                <span class="lang-en">Cultural & Economic Calendar</span>
+                <span class="lang-th">ปฏิทินวัฒนธรรมและเศรษฐกิจ</span>
+            </h2>
+            
+            <div class="calendar">
+                <!-- Event 1 -->
+                <div class="event-card">
+                    <div class="event-date lang-en">June 15</div>
+                    <div class="event-date lang-th">15 มิถุนายน</div>
+                    <h3 class="lang-en">Lanna Textile Market</h3>
+                    <h3 class="lang-th">ตลาดผ้าทอล้านนา</h3>
+                    <p class="lang-en">Handicraft sales & workshops</p>
+                    <p class="lang-th">ขายหัตถกรรมและเวิร์กช็อป</p>
+                    <p class="lang-en">Merit Multiplier: 2x</p>
+                    <p class="lang-th">ทวีคูณบุญ: 2 เท่า</p>
+                </div>
+                
+                <!-- Event 2 -->
+                <div class="event-card">
+                    <div class="event-date lang-en">June 22</div>
+                    <div class="event-date lang-th">22 มิถุนายน</div>
+                    <h3 class="lang-en">Organic Farmers Fair</h3>
+                    <h3 class="lang-th">งานเกษตรอินทรีย์</h3>
+                    <p class="lang-en">Local produce & job opportunities</p>
+                    <p class="lang-th">ผลผลิตท้องถิ่นและโอกาสงาน</p>
+                    <p class="lang-en">Merit Multiplier: 2x</p>
+                    <p class="lang-th">ทวีคูณบุญ: 2 เท่า</p>
+                </div>
+                
+                <!-- Event 3 -->
+                <div class="event-card">
+                    <div class="event-date lang-en">July 5-7</div>
+                    <div class="event-date lang-th">5-7 กรกฎาคม</div>
+                    <h3 class="lang-en">Chiang Mai Startup Expo</h3>
+                    <h3 class="lang-th">งานแสดงสตาร์ทอัพเชียงใหม่</h3>
+                    <p class="lang-en">Business opportunities & networking</p>
+                    <p class="lang-th">โอกาสทางธุรกิจและการสร้างเครือข่าย</p>
+                    <p class="lang-en">Merit Multiplier: 3x</p>
+                    <p class="lang-th">ทวีคูณบุญ: 3 เท่า</p>
+                </div>
+                
+                <!-- Event 4 -->
+                <div class="event-card">
+                    <div class="event-date lang-en">July 15</div>
+                    <div class="event-date lang-th">15 กรกฎาคม</div>
+                    <h3 class="lang-en">Asahna Bucha Day</h3>
+                    <h3 class="lang-th">วันอาสาฬหบูชา</h3>
+                    <p class="lang-en">Temple volunteering opportunities</p>
+                    <p class="lang-th">โอกาสอาสาสมัครที่วัด</p>
+                    <p class="lang-en">Merit Multiplier: 3x</p>
+                    <p class="lang-th">ทวีคูณบุญ: 3 เท่า</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Volunteering -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-hands-helping"></i>
+                <span class="lang-en">Community Volunteering</span>
+                <span class="lang-th">การอาสาชุมชน</span>
+            </h2>
+            
+            <div class="market-grid">
+                <!-- Volunteer 1 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <h3 class="lang-en">Forest Restoration</h3>
+                    <h3 class="lang-th">ฟื้นฟูป่า</h3>
+                    <p class="lang-en">Doi Suthep Area • July 10</p>
+                    <p class="lang-th">พื้นที่ดอยสุเทพ • 10 กรกฎาคม</p>
+                    <p class="lang-en">Earn 75 Merits + Free Lunch</p>
+                    <p class="lang-th">รับ 75 บุญ + อาหารกลางวันฟรี</p>
+                    <button class="action-btn">
+                        <i class="fas fa-user-plus"></i>
+                        <span class="lang-en">Sign Up</span>
+                        <span class="lang-th">สมัคร</span>
+                    </button>
+                </div>
+                
+                <!-- Volunteer 2 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <h3 class="lang-en">Farmers Support</h3>
+                    <h3 class="lang-th">สนับสนุนเกษตรกร</h3>
+                    <p class="lang-en">Organic Farm • Weekly</p>
+                    <p class="lang-th">ฟาร์มออร์แกนิก • รายสัปดาห์</p>
+                    <p class="lang-en">Earn 50 Merits + Fresh Produce</p>
+                    <p class="lang-th">รับ 50 บุญ + ผลผลิตสด</p>
+                    <button class="action-btn">
+                        <i class="fas fa-user-plus"></i>
+                        <span class="lang-en">Sign Up</span>
+                        <span class="lang-th">สมัคร</span>
+                    </button>
+                </div>
+                
+                <!-- Volunteer 3 -->
+                <div class="market-card">
+                    <div class="market-img">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <h3 class="lang-en">Teach Local Crafts</h3>
+                    <h3 class="lang-th">สอนหัตถกรรมท้องถิ่น</h3>
+                    <p class="lang-en">Community Center • Flexible</p>
+                    <p class="lang-th">ศูนย์ชุมชน • ยืดหยุ่น</p>
+                    <p class="lang-en">Earn 100 Merits/Hour</p>
+                    <p class="lang-th">รับ 100 บุญ/ชั่วโมง</p>
+                    <button class="action-btn">
+                        <i class="fas fa-user-plus"></i>
+                        <span class="lang-en">Sign Up</span>
+                        <span class="lang-th">สมัคร</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <p class="lang-en">Made with ❤️ in Chiang Mai | Reviving Local Economy & Culture</p>
+        <p class="lang-th">ทำด้วยใจในเชียงใหม่ | ฟื้นฟูเศรษฐกิจและวัฒนธรรมท้องถิ่น</p>
+        <p>© 2023 Lanna Revive Project</p>
+    </footer>
+
+    <script>
+        // Initialize Supabase
+        const SUPABASE_URL = 'https://your-project-id.supabase.co';
+        const SUPABASE_KEY = 'your-supabase-key-here';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        // Language toggle functionality
+        document.getElementById('langToggle').addEventListener('click', function() {
+            const enElements = document.querySelectorAll('.lang-en');
+            const thElements = document.querySelectorAll('.lang-th');
+            
+            enElements.forEach(el => {
+                el.style.display = el.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            thElements.forEach(el => {
+                el.style.display = el.style.display === 'none' ? 'block' : 'none';
+            });
+            
+            // Update toggle button text
+            const toggleText = document.querySelector('#langToggle .lang-en').style.display;
+            if (toggleText === 'none') {
+                document.querySelector('#langToggle .lang-en').style.display = 'inline';
+                document.querySelector('#langToggle .lang-th').style.display = 'none';
+            } else {
+                document.querySelector('#langToggle .lang-en').style.display = 'none';
+                document.querySelector('#langToggle .lang-th').style.display = 'inline';
+            }
+        });
+        
+        // Navigation functionality
+        document.querySelectorAll('nav button').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('nav button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Scroll to section
+                const sectionId = this.dataset.section;
+                document.getElementById(sectionId).scrollIntoView({behavior: 'smooth'});
+            });
+        });
+        
+        // Merit earning functionality
+        document.querySelectorAll('.action-btn[data-merit]').forEach(button => {
+            button.addEventListener('click', function() {
+                const merits = parseInt(this.dataset.merit);
+                const meritPoints = document.querySelector('.merit-points');
+                const currentPoints = parseInt(meritPoints.textContent.replace(/,/g, ''));
+                const newPoints = currentPoints + merits;
+                
+                meritPoints.textContent = newPoints.toLocaleString();
+                
+                // Show animation
+                const bonusEl = document.createElement('div');
+                bonusEl.textContent = `+${merits}`;
+                bonusEl.style.position = 'fixed';
+                bonusEl.style.top = '50%';
+                bonusEl.style.left = '50%';
+                bonusEl.style.transform = 'translate(-50%, -50%)';
+                bonusEl.style.fontSize = '5rem';
+                bonusEl.style.color = 'var(--saffron)';
+                bonusEl.style.fontWeight = 'bold';
+                bonusEl.style.zIndex = '1000';
+                bonusEl.style.opacity = '1';
+                bonusEl.style.animation = 'fadeUp 2s forwards';
+                
+                document.body.appendChild(bonusEl);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    document.body.removeChild(bonusEl);
+                }, 2000);
+            });
+        });
+        
+        // Add animation to CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeUp {
+                0% { opacity: 1; transform: translate(-50%, -50%); }
+                100% { opacity: 0; transform: translate(-50%, -150%); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Initialize page with English visible
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide Thai by default
+            document.querySelectorAll('.lang-th').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Set toggle button to show "ไทย"
+            document.querySelector('#langToggle .lang-en').style.display = 'inline';
+            document.querySelector('#langToggle .lang-th').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
